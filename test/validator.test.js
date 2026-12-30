@@ -139,6 +139,14 @@ test('invalid, mixed-case, non-HTTP and traversal inputs do not fetch', async ()
   }
 });
 
+test('rejects DNS names that cannot fit on the wire before fetching', async () => {
+  for (const host of ['a'.repeat(64) + '.test', Array(4).fill('a'.repeat(63)).join('.')]) {
+    const result = await validate('alice@' + host, { fetch: () => assert.fail('unexpected fetch') });
+    statuses(result, { input: 'fail' });
+    assert.equal(result.endpoint, undefined);
+  }
+});
+
 test('invalid options are reported before fetching', async () => {
   for (const options of [{ amountSats: 1.2345 }, { amountSats: 0 }, { timeoutMs: 0 }, { timeoutMs: Infinity }]) {
     const result = await validate('alice@example.test', { ...options, fetch: () => assert.fail('unexpected fetch') });

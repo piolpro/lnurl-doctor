@@ -27,7 +27,8 @@ export function resolveInput(input: string): { url: URL; address?: string } {
   if (!address || ['.', '..'].includes(address[1])) throw new Error('Expected user@domain, lnurl1…, or lnurlp://…');
   const [, user, domain] = address;
   const url = httpUrl(`https://${domain}/.well-known/lnurlp/${user}`);
-  if (!url.hostname.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label))) {
+  // URL has already converted internationalized labels to ASCII (Punycode).
+  if (url.hostname.length > 253 || !url.hostname.split('.').every(label => label.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label))) {
     throw new Error('The Lightning address has an invalid domain.');
   }
   if (url.hostname.endsWith('.onion')) url.protocol = 'http:';
